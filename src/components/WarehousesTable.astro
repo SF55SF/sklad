@@ -1,0 +1,108 @@
+---
+import type { WarehouseEntry } from '../lib/warehouses';
+import WarehouseCard from './WarehouseCard.astro';
+
+const { warehouses } = Astro.props as { warehouses: WarehouseEntry[] };
+
+const areaOptions = [
+  { value: 'upto1000', label: 'до 1000 кв.м.' },
+  { value: '1000to5000', label: 'от 1 000 до 5000 кв.м.' },
+  { value: 'from5000', label: 'от 5 000 кв.м.' },
+];
+
+const temperatureOptions = ['+15 - +25 C', 'Холодильник', 'Естественное'];
+const availabilityOptions = ['Существующие', 'Строящиеся'];
+const leaseOptions = ['"Сухая" аренда', 'Стеллажная аренда', '3PL'];
+---
+
+<section id="warehouses" class="section catalog-section available-objects-section">
+  <div class="container">
+    <form class="catalog-filters" data-property-filters aria-label="Фильтры складских объектов">
+      <input name="q" type="search" autocomplete="off" hidden aria-hidden="true" />
+      <input name="sort" type="hidden" value="order" />
+
+      <fieldset class="filter-group filter-group-area">
+        <legend>Площадь от, м²</legend>
+        <div class="filter-chip-row filter-chip-row-segmented">
+          {areaOptions.map((option) => (
+            <label class="filter-chip">
+              <input type="checkbox" name="areaBucket" value={option.value} />
+              <span>{option.label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="filter-group filter-group-availability">
+        <legend>Готовность</legend>
+        <div class="filter-chip-row">
+          {availabilityOptions.map((option) => (
+            <label class="filter-chip">
+              <input type="checkbox" name="availability" value={option} />
+              <span>{option}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="filter-group filter-group-temperature">
+        <legend>Температурный режим</legend>
+        <div class="filter-chip-row">
+          {temperatureOptions.map((option) => (
+            <label class="filter-chip">
+              <input type="checkbox" name="temperature" value={option} />
+              <span>{option}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="filter-group filter-group-lease">
+        <legend>Тип аренды</legend>
+        <div class="filter-chip-row">
+          {leaseOptions.map((option) => (
+            <label class="filter-chip">
+              <input type="checkbox" name="leaseType" value={option} />
+              <span>{option}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="filter-actions">
+        <button class="button" type="button" data-filter-reset>Сбросить</button>
+      </div>
+    </form>
+
+    <div class="catalog-summary" aria-live="polite">
+      <span data-catalog-count>Найдено объектов: {warehouses.length}</span>
+      <span>Регион: Узбекистан · Ташкент</span>
+    </div>
+
+    <div data-property-table hidden>
+      {warehouses.map((warehouse) => {
+        const search = `${warehouse.data.title} ${warehouse.data.block} ${warehouse.data.city} ${warehouse.data.district} ${warehouse.data.propertyType} ${warehouse.data.area} ${warehouse.data.temperatureMode} ${warehouse.data.leaseType} ${warehouse.data.ready}`;
+
+        return (
+          <div
+            data-property-row
+            data-title={warehouse.data.title}
+            data-city={warehouse.data.city}
+            data-district={warehouse.data.district}
+            data-type={warehouse.data.propertyType}
+            data-area={warehouse.data.area}
+            data-availability={warehouse.data.ready}
+            data-temperature={warehouse.data.temperatureMode}
+            data-lease-type={warehouse.data.leaseType}
+            data-order={warehouse.data.order}
+            data-search={search}
+          />
+        );
+      })}
+    </div>
+
+    <div class="warehouse-list" data-property-cards>
+      {warehouses.map((warehouse, index) => <WarehouseCard warehouse={warehouse} index={index} />)}
+    </div>
+  </div>
+</section>
